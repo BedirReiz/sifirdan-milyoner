@@ -1,0 +1,5 @@
+/* Çevrimdışı çalışma: tüm dosyalar ilk açılışta saklanır. Sürüm değişince yenilenir. */
+const S='milyoner-dad48ca3cc',L=["./", "index.html", "stil.css", "manifest.webmanifest", "hanken.woff2", "hanken-ext.woff2", "bodoni.woff2", "bodoni-ext.woff2", "js/oyun-1.js", "js/oyun-2.js", "js/oyun-3.js", "js/oyun-4.js", "js/oyun-5.js", "js/oyun-6.js", "simge-512.png", "simge-maske-512.png", "simge-180.png", "simge-192.png"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(S).then(c=>c.addAll(L.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('milyoner-')&&x!==S).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(caches.open(S).then(c=>c.match(e.request,{ignoreSearch:true}).then(r=>r||(e.request.mode==='navigate'?c.match('index.html'):null)||fetch(e.request))))});
